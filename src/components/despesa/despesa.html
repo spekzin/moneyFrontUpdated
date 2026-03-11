@@ -1,0 +1,336 @@
+<div class="container-despesas">
+  <!-- Header com título e month picker -->
+  <div class="top-bar">
+    <div class="header">Despesas</div>
+    <div class="month-picker">
+      <button type="button" class="month-nav" (click)="mesAnterior()" title="Mês anterior">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" class="month-display" (click)="toggleMonthDropdown()">
+        <span class="month-text">{{ getMesFormatado() }}</span>
+        <svg
+          class="dropdown-icon"
+          [class.open]="dropdownAberto"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+        >
+          <path
+            d="M6 9l6 6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" class="month-nav" (click)="proximoMes()" title="Próximo mês">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M9 18l6-6-6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <div class="month-dropdown" *ngIf="dropdownAberto">
+        <div class="dropdown-header">
+          <button type="button" class="year-nav" (click)="anoAnterior()">
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+          </button>
+          <span class="year-display">{{ anoSelecionado }}</span>
+          <button type="button" class="year-nav" (click)="proximoAno()">
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+          </button>
+        </div>
+        <div class="months-grid">
+          <button
+            type="button"
+            *ngFor="let mes of mesesDoAno; let i = index"
+            class="month-option"
+            [class.selected]="isMesSelecionado(i)"
+            [class.current]="isMesAtual(i)"
+            (click)="selecionarMes(i)"
+          >
+            {{ mes }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="cadastro">
+      <input
+        type="button"
+        value="Adicionar Despesa"
+        class="btn-adicionar"
+        (click)="abrirModalNovaDespesa()"
+      />
+    </div>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="card-header">Total de Despesas:</div>
+      <div class="card-body">
+        <p>{{ formatarValor(totalDespesas) }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Despesas Recorrentes:</div>
+      <div class="card-body">
+        <p>{{ formatarValor(totalDespesasRecorrentes) }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Despesas Avulsas:</div>
+      <div class="card-body">
+        <p>{{ formatarValor(totalDespesasAvulsas) }}</p>
+      </div>
+    </div>
+  </div>
+  <!-- Lista de despesas -->
+  <div class="despesas-list" *ngIf="despesas.length > 0">
+    <table class="despesas-table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Data de Compra</th>
+          <th>Forma de Pagamento</th>
+          <th>Parcelas</th>
+          <th>Valor</th>
+          <th>Recorrente</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let despesa of despesas" [class.recorrente]="despesa.recorrente">
+          <td data-label="Nome">{{ despesa.nome }}</td>
+          <td data-label="Data de compra">{{ despesa.dataCompra | date: 'dd/MM/yyyy' }}</td>
+          <td data-label="Forma de pagamento">
+            {{ despesa.formaPagamento }}
+            <small *ngIf="despesa.cartaoId" class="cartao-nome">
+              ({{ getCartaoNome(despesa.cartaoId) }})
+            </small>
+          </td>
+          <td data-label="Parcelas">
+            <ng-container
+              *ngIf="
+                despesa.formaPagamento === 'Cartão de Crédito' && (despesa.parcelas || 0) > 1;
+                else semParcela
+              "
+            >
+              {{ despesa.parcelas }}x de {{ despesa.valorParcela | currency: 'BRL' }}
+            </ng-container>
+            <ng-template #semParcela>-</ng-template>
+          </td>
+          <td data-label="Valor">{{ despesa.valor | currency: 'BRL' }}</td>
+          <td data-label="Recorrente">
+            <span
+              class="badge"
+              [class.badge-recorrente]="despesa.recorrente"
+              [class.badge-avulsa]="!despesa.recorrente"
+            >
+              {{ despesa.recorrente ? 'Sim' : 'Não' }}
+            </span>
+          </td>
+          <td class="acoes">
+            <button class="btn-visualizar" (click)="visualizarDespesa(despesa)" title="Visualizar">
+              👁️
+            </button>
+            <button class="btn-editar" (click)="abrirModalEditarDespesa(despesa)" title="Editar">
+              ✏️
+            </button>
+            <button class="btn-excluir" (click)="excluirDespesa(despesa)" title="Excluir">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mensagem quando não há despesas -->
+  <div class="sem-despesas" *ngIf="despesas.length === 0">
+    <p>Nenhuma despesa cadastrada.</p>
+  </div>
+  <!-- Modal do formulário -->
+  <div class="modal" [class.show]="modalAberto" (click)="fecharModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          {{
+            modoEdicao
+              ? 'Editar Despesa'
+              : despesaSelecionada && !modoEdicao
+                ? 'Visualizar Despesa'
+                : 'Nova Despesa'
+          }}
+        </h2>
+        <span class="close" (click)="fecharModal()">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="despesaForm" (ngSubmit)="salvarDespesa()">
+          <div class="form-group">
+            <label for="nome">Nome da Despesa:</label>
+            <input
+              type="text"
+              id="nome"
+              formControlName="nome"
+              [class.invalid]="f['nome'].invalid && f['nome'].touched"
+            />
+            <div class="error-message" *ngIf="f['nome'].invalid && f['nome'].touched">
+              <small *ngIf="f['nome'].errors?.['required']"> Nome da despesa é obrigatório </small>
+              <small *ngIf="f['nome'].errors?.['minlength']">
+                Nome deve ter no mínimo 3 caracteres
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descricao">Descrição:</label>
+            <textarea
+              id="descricao"
+              formControlName="descricao"
+              rows="3"
+              [class.invalid]="f['descricao'].invalid && f['descricao'].touched"
+            ></textarea>
+            <div class="error-message" *ngIf="f['descricao'].invalid && f['descricao'].touched">
+              <small *ngIf="f['descricao'].errors?.['required']"> Descrição é obrigatória </small>
+              <small *ngIf="f['descricao'].errors?.['minlength']">
+                Descrição deve ter no mínimo 3 caracteres
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dataCompra">Data de Compra:</label>
+            <input
+              type="date"
+              id="dataCompra"
+              formControlName="dataCompra"
+              [class.invalid]="f['dataCompra'].invalid && f['dataCompra'].touched"
+            />
+            <div class="error-message" *ngIf="f['dataCompra'].invalid && f['dataCompra'].touched">
+              <small *ngIf="f['dataCompra'].errors?.['required']">
+                Data de compra é obrigatória
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formaPagamento">Forma de Pagamento:</label>
+            <select
+              id="formaPagamento"
+              formControlName="formaPagamento"
+              [class.invalid]="f['formaPagamento'].invalid && f['formaPagamento'].touched"
+            >
+              <option value="">Selecione...</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="PIX">PIX</option>
+              <option value="Boleto">Boleto</option>
+            </select>
+            <div
+              class="error-message"
+              *ngIf="f['formaPagamento'].invalid && f['formaPagamento'].touched"
+            >
+              <small *ngIf="f['formaPagamento'].errors?.['required']">
+                Forma de pagamento e obrigatoria
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="mostrarParcelas">
+            <label for="cartaoId">Cartão:</label>
+            <select
+              id="cartaoId"
+              formControlName="cartaoId"
+              [class.invalid]="cartoes.length > 0 && !f['cartaoId'].value && f['cartaoId'].touched"
+            >
+              <option value="">Selecione o cartão...</option>
+              <option *ngFor="let cartao of cartoes" [value]="cartao.id">
+                {{ cartao.nome }} ({{ cartao.bandeira | titlecase }})
+              </option>
+            </select>
+            <small class="hint" *ngIf="cartoes.length === 0">
+              Nenhum cartão cadastrado. <a href="/cartoes">Cadastrar cartão</a>
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="valor">Valor:</label>
+            <input
+              type="number"
+              id="valor"
+              formControlName="valor"
+              min="0"
+              step="0.01"
+              [class.invalid]="f['valor'].invalid && f['valor'].touched"
+            />
+            <div class="error-message" *ngIf="f['valor'].invalid && f['valor'].touched">
+              <small *ngIf="f['valor'].errors?.['required']"> Valor e obrigatorio </small>
+              <small *ngIf="f['valor'].errors?.['min']"> Valor deve ser maior que zero </small>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="mostrarParcelas">
+            <label for="parcelas">Parcelas:</label>
+            <input
+              type="number"
+              id="parcelas"
+              formControlName="parcelas"
+              min="1"
+              step="1"
+              [class.invalid]="f['parcelas'].invalid && f['parcelas'].touched"
+            />
+            <div class="error-message" *ngIf="f['parcelas'].invalid && f['parcelas'].touched">
+              <small *ngIf="f['parcelas'].errors?.['min']"> Parcelas deve ser no minimo 1 </small>
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="recorrente" />
+              <span class="checkbox-text">Despesa recorrente (aparece todo mês)</span>
+            </label>
+          </div>
+
+          <div class="form-actions" [class.visualizacao]="despesaSelecionada && !modoEdicao">
+            <!-- Botões para modo de visualização -->
+            <ng-container *ngIf="despesaSelecionada && !modoEdicao">
+              <button type="button" class="btn-editar-modal" (click)="habilitarEdicao()">
+                ✏️ Editar
+              </button>
+              <button type="button" class="btn-cancelar" (click)="fecharModal()">Fechar</button>
+            </ng-container>
+
+            <!-- Botões para modo de edição/novo -->
+            <ng-container *ngIf="!despesaSelecionada || modoEdicao">
+              <button type="submit" class="btn-salvar" [disabled]="despesaForm.invalid">
+                {{ modoEdicao ? 'Atualizar Despesa' : 'Salvar Despesa' }}
+              </button>
+              <button type="button" class="btn-cancelar" (click)="fecharModal()">Cancelar</button>
+            </ng-container>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

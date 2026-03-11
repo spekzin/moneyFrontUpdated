@@ -1,0 +1,64 @@
+<div class="container">
+  <div class="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__brand" *ngIf="!collapsed">
+        <div class="sidebar__brand-title">Gabriel Reis</div>
+        <div class="sidebar__brand-subtitle">Controle financeiro</div>
+      </div>
+
+      <button
+        type="button"
+        class="sidebar__toggle"
+		(click)="requestToggle.emit()"
+        [attr.aria-label]="collapsed ? 'Abrir menu' : 'Fechar menu'"
+      >
+        <svg *ngIf="collapsed" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg *ngIf="!collapsed" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav">
+      <ul>
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active">
+            <span class="sidebar__label">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/despesas" routerLinkActive="active">
+            <span class="sidebar__label">💸 Despesas</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/receitas" routerLinkActive="active">
+            <span class="sidebar__label">💰 Receitas</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/categorias" routerLinkActive="active">
+            <span class="sidebar__label">🏷️ Categorias</span>
+          </a>
+        </li>
+         <li>
+          <a routerLink="/cartoes" routerLinkActive="active">
+            <span class="sidebar__label">💳 Cartões</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/relatorios" routerLinkActive="active">
+            <span class="sidebar__label">📈 Relatórios</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/configuracoes" routerLinkActive="active">
+            <span class="sidebar__label">⚙️ Configurações</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

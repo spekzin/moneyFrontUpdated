@@ -1,0 +1,154 @@
+<div class="receita-page">
+  <div class="top-bar">
+    <div class="header">Receitas</div>
+    <div class="month-picker">
+      <button type="button" class="month-nav" (click)="mesAnterior()" title="Mês anterior">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" class="month-display" (click)="toggleMonthDropdown()">
+        <span class="month-text">{{ getMesFormatado() }}</span>
+        <svg
+          class="dropdown-icon"
+          [class.open]="dropdownAberto"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+        >
+          <path
+            d="M6 9l6 6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" class="month-nav" (click)="proximoMes()" title="Próximo mês">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M9 18l6-6-6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <div class="month-dropdown" *ngIf="dropdownAberto">
+        <div class="dropdown-header">
+          <button type="button" class="year-nav" (click)="anoAnterior()">
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+          </button>
+          <span class="year-display">{{ anoSelecionado }}</span>
+          <button type="button" class="year-nav" (click)="proximoAno()">
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+          </button>
+        </div>
+        <div class="months-grid">
+          <button
+            type="button"
+            *ngFor="let mes of mesesDoAno; let i = index"
+            class="month-option"
+            [class.selected]="isMesSelecionado(i)"
+            [class.current]="isMesAtual(i)"
+            (click)="selecionarMes(i)"
+          >
+            {{ mes }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="receita-content">
+    <form class="receita-card" [formGroup]="receitaForm" (ngSubmit)="salvarReceita()">
+      <div class="card-header">Cadastrar receita do mês</div>
+
+      <div class="form-group">
+        <label for="valor">Valor (R$)</label>
+        <input
+          id="valor"
+          type="text"
+          inputmode="numeric"
+          formControlName="valor"
+          placeholder="Informe o valor da receita"
+          (input)="formatarValorInput($event)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="descricao">Descricao</label>
+        <input
+          id="descricao"
+          type="text"
+          formControlName="descricao"
+          placeholder="Ex: Salario, bonus"
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="usarUltimaReceita()" *ngIf="!modoEdicao">
+          Usar ultimo valor
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancelarEdicao()" *ngIf="modoEdicao">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="receitaForm.invalid">
+          {{ modoEdicao ? 'Atualizar receita' : 'Salvar receita' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="receita-list">
+      <div class="card-header">Historico</div>
+      <div class="list-body">
+        <p class="empty" *ngIf="receitas.length === 0">Nenhuma receita cadastrada.</p>
+        <div class="list-item" *ngFor="let item of receitas">
+          <div class="item-main">
+            <div class="item-title">{{ item.mes }}</div>
+            <div class="item-subtitle">{{ item.descricao || 'Sem descricao' }}</div>
+          </div>
+          <div class="item-actions">
+            <div class="item-value">{{ formatarValor(item.valor) }}</div>
+            <button
+              type="button"
+              class="btn-edit"
+              (click)="editarReceita(item)"
+              title="Editar"
+            >
+              ✏️
+            </button>
+            <button
+              type="button"
+              class="btn-delete"
+              (click)="excluirReceita(item.id)"
+              title="Excluir"
+            >
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="list-total" *ngIf="receitas.length > 0">
+        <span class="total-label">Total:</span>
+        <span class="total-value">{{ formatarValor(totalReceitas) }}</span>
+      </div>
+    </div>
+  </div>
+</div>

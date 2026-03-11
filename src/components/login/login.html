@@ -1,0 +1,108 @@
+<div class="login-container">
+  <h2>Sistema Financeiro</h2>
+  <form class="login-card" [formGroup]="loginForm" (ngSubmit)="fazerLogin()">
+    <div class="login-avatar" aria-hidden="true">
+      <img src="/Image.jpg" alt="Foto do usuario" />
+    </div>
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        placeholder="Digite seu email"
+        [disabled]="carregando"
+      />
+    </div>
+    <div class="form-group">
+      <label for="password">Senha:</label>
+      <input
+        type="password"
+        id="password"
+        formControlName="password"
+        placeholder="Digite sua senha"
+        [disabled]="carregando"
+      />
+    </div>
+    @if (erro) {
+      <p class="login-error">{{ erro }}</p>
+    }
+    <div class="login-actions">
+      <div class="login-actions__row">
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="loginForm.invalid || carregando"
+        >
+          {{ carregando ? 'Autenticando...' : 'Entrar' }}
+        </button>
+        <button type="button" class="btn-outline" (click)="esqueceuSenha()">Esqueci a senha</button>
+      </div>
+      <button type="button" class="btn-success" (click)="toggleCadastro()">Criar conta</button>
+    </div>
+  </form>
+
+  @if (mostrarCadastro) {
+    <div class="register-overlay" (click)="toggleCadastro()">
+      <div class="register-card" (click)="$event.stopPropagation()">
+        <h3>Criar conta</h3>
+        <form [formGroup]="registerForm" (ngSubmit)="criarConta()">
+          <div class="form-group">
+            <label for="register-nome">Nome:</label>
+            <div class="field-with-icon">
+              <span class="field-icon" aria-hidden="true">👤</span>
+              <input
+                type="text"
+                id="register-nome"
+                formControlName="nome"
+                placeholder="Digite seu nome"
+                [disabled]="carregandoCadastro"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email:</label>
+            <div class="field-with-icon">
+              <span class="field-icon" aria-hidden="true">📧</span>
+              <input
+                type="email"
+                id="register-email"
+                formControlName="email"
+                placeholder="Digite seu email"
+                [disabled]="carregandoCadastro"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Senha:</label>
+            <div class="field-with-icon">
+              <span class="field-icon" aria-hidden="true">🔒</span>
+              <input
+                type="password"
+                id="register-password"
+                formControlName="password"
+                placeholder="Crie uma senha (min. 6 caracteres)"
+                [disabled]="carregandoCadastro"
+              />
+            </div>
+          </div>
+          <div class="register-actions">
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="registerForm.invalid || carregandoCadastro"
+            >
+              {{ carregandoCadastro ? 'Criando...' : 'Criar conta' }}
+            </button>
+            <button type="button" class="btn-outline" (click)="toggleCadastro()">Cancelar</button>
+          </div>
+          @if (cadastroMensagem) {
+            <p class="register-message" [class.is-success]="cadastroSucesso" [class.is-error]="!cadastroSucesso">
+              {{ cadastroMensagem }}
+            </p>
+          }
+        </form>
+      </div>
+    </div>
+  }
+</div>

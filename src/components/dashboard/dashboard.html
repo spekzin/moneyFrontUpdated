@@ -1,0 +1,93 @@
+<div class="top-bar">
+  <div class="header">Finanças</div>
+  <div class="month-picker">
+    <button class="month-nav" (click)="mesAnterior()" title="Mês anterior">
+      <svg viewBox="0 0 24 24" width="18" height="18">
+        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button class="month-display" (click)="toggleMonthDropdown()">
+      <span class="month-text">{{ getMesFormatado() }}</span>
+      <svg class="dropdown-icon" [class.open]="dropdownAberto" viewBox="0 0 24 24" width="16" height="16">
+        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button class="month-nav" (click)="proximoMes()" title="Próximo mês">
+      <svg viewBox="0 0 24 24" width="18" height="18">
+        <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    
+    <div class="month-dropdown" *ngIf="dropdownAberto">
+      <div class="dropdown-header">
+        <button class="year-nav" (click)="anoAnterior()">
+          <svg viewBox="0 0 24 24" width="14" height="14">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+        </button>
+        <span class="year-display">{{ anoSelecionado }}</span>
+        <button class="year-nav" (click)="proximoAno()">
+          <svg viewBox="0 0 24 24" width="14" height="14">
+            <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+        </button>
+      </div>
+      <div class="months-grid">
+        <button 
+          *ngFor="let mes of mesesDoAno; let i = index"
+          class="month-option"
+          [class.selected]="isMesSelecionado(i)"
+          [class.current]="isMesAtual(i)"
+          (click)="selecionarMes(i)">
+          {{ mes }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="card">
+    <div class="card-header">Saldo Atual</div>
+    <div class="card-body">
+      <p>{{ formatarValor(saldoAtual) }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Entradas</div>
+    <div class="card-body">
+      <p>{{ formatarValor(receitaMes) }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Saídas</div>
+    <div class="card-body">
+      <p>{{ formatarValor(despesasAvulsas) }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Despesas Recorrentes Mensais</div>
+    <div class="card-body">
+      <p>{{ formatarValor(despesasRecorrentes) }}</p>
+    </div>
+  </div>
+  <div class="card-graphic">
+    <div class="card-header-graphic">Classificação de Despesas</div>
+    <div class="card-body-graphic">
+      <canvas baseChart
+        [data]="doughnutChartData"
+        [options]="doughnutChartOptions"
+        type="doughnut">
+      </canvas>
+    </div>
+  </div>
+  <div class="card-graphic">
+    <div class="card-header-graphic">Evolução Mensal Despesas x Entradas</div>
+    <div class="card-body-graphic">
+      <canvas baseChart
+        [data]="barChartData"
+        [options]="barChartOptions"
+        type="bar">
+      </canvas>
+    </div>
+  </div>
+</div>

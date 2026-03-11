@@ -1,0 +1,13 @@
+@if (mostrarSidebar()) {
+  <div class="app-shell" [class.is-collapsed]="!sidebarOpen()">
+    <aside class="app-shell__sidebar">
+      <app-sidebar [collapsed]="!sidebarOpen()" (requestToggle)="toggleSidebar()"></app-sidebar>
+    </aside>
+
+    <main class="app-shell__main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

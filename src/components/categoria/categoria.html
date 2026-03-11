@@ -1,0 +1,132 @@
+<div class="categorias-container">
+  <!-- Header com título e botão adicionar -->
+  <div class="header-container">
+    <div class="header">Categorias</div>
+    <div class="cadastro">
+      <input 
+        type="button" 
+        value="Adicionar Categoria" 
+        class="btn-adicionar" 
+        (click)="abrirModalNovaCategoria()" 
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="carregando">
+    <p>Carregando...</p>
+  </div>
+
+  <!-- Lista de categorias -->
+  <div class="categorias-list" *ngIf="!carregando && categorias.length > 0">
+    <table class="categorias-table">
+      <thead>
+        <tr>
+          <th>Cor</th>
+          <th>Nome</th>
+          <th>Ícone</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let categoria of categorias">
+          <td>
+            <span class="cor-preview" [style.backgroundColor]="categoria.cor || '#6366f1'"></span>
+          </td>
+          <td>{{ categoria.nome }}</td>
+          <td>{{ categoria.icone || '-' }}</td>
+          <td class="acoes">
+            <button class="btn-visualizar" (click)="visualizarCategoria(categoria)" title="Visualizar">
+              👁️
+            </button>
+            <button class="btn-editar" (click)="abrirModalEditarCategoria(categoria)" title="Editar">
+              ✏️
+            </button>
+            <button class="btn-excluir" (click)="excluirCategoria(categoria)" title="Excluir">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mensagem quando não há categorias -->
+  <div class="sem-categorias" *ngIf="!carregando && categorias.length === 0">
+    <p>Nenhuma categoria cadastrada.</p>
+  </div>
+
+  <!-- Modal do formulário -->
+  <div class="modal" [class.show]="modalAberto" (click)="fecharModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ modoEdicao ? 'Editar Categoria' : (categoriaSelecionada && !modoEdicao ? 'Visualizar Categoria' : 'Nova Categoria') }}</h2>
+        <span class="close" (click)="fecharModal()">&times;</span>
+      </div>
+      
+      <div class="modal-body">
+        <form [formGroup]="categoriaForm" (ngSubmit)="salvarCategoria()">
+          <div class="form-group">
+            <label for="nome">Nome da Categoria:</label>
+            <input 
+              type="text" 
+              id="nome" 
+              formControlName="nome" 
+              [class.invalid]="f['nome'].invalid && f['nome'].touched"
+            />
+            <div class="error-message" *ngIf="f['nome'].invalid && f['nome'].touched">
+              <small *ngIf="f['nome'].errors?.['required']">
+                Nome da categoria é obrigatório
+              </small>
+              <small *ngIf="f['nome'].errors?.['minlength']">
+                Nome deve ter no mínimo 2 caracteres
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="icone">Ícone (emoji ou texto):</label>
+            <input 
+              type="text" 
+              id="icone" 
+              formControlName="icone" 
+              placeholder="Ex: 🍔, 🚗, 🏠"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cor">Cor:</label>
+            <input 
+              type="color" 
+              id="cor" 
+              formControlName="cor" 
+              class="color-picker"
+            />
+          </div>
+
+          <div class="form-actions" [class.visualizacao]="categoriaSelecionada && !modoEdicao">
+            <!-- Botões para modo de visualização -->
+            <ng-container *ngIf="categoriaSelecionada && !modoEdicao">
+              <button type="button" class="btn-editar-modal" (click)="habilitarEdicao()">
+                ✏️ Editar
+              </button>
+              <button type="button" class="btn-cancelar" (click)="fecharModal()">
+                Fechar
+              </button>
+            </ng-container>
+
+            <!-- Botões para modo de edição/novo -->
+            <ng-container *ngIf="!categoriaSelecionada || modoEdicao">
+              <button type="submit" class="btn-salvar" [disabled]="categoriaForm.invalid || salvando">
+                {{ salvando ? 'Salvando...' : (modoEdicao ? 'Atualizar Categoria' : 'Salvar Categoria') }}
+              </button>
+              <button type="button" class="btn-cancelar" (click)="fecharModal()">
+                Cancelar
+              </button>
+            </ng-container>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

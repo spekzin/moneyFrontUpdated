@@ -1,0 +1,131 @@
+<div class="cartoes-page">
+  <div class="top-bar">
+    <div class="header">💳 Meus Cartões</div>
+    <button class="btn-novo" (click)="abrirModal()">+ Novo Cartão</button>
+  </div>
+
+  @if (carregando) {
+    <div class="loading">Carregando cartões...</div>
+  }
+
+  <div class="cartoes-grid">
+    <div class="cartao-vazio" *ngIf="cartoes.length === 0 && !carregando">
+      <div class="icone">💳</div>
+      <p>Nenhum cartão cadastrado</p>
+      <button class="btn-adicionar" (click)="abrirModal()">Cadastrar primeiro cartão</button>
+    </div>
+
+    <div
+      class="cartao-visual"
+      *ngFor="let cartao of cartoes"
+      [style.--bandeira-cor]="getBandeiraInfo(cartao.bandeira).cor"
+    >
+      <div class="cartao-top">
+        <div class="cartao-chip"></div>
+        <div class="cartao-bandeira">{{ getBandeiraInfo(cartao.bandeira).label }}</div>
+      </div>
+      <div class="cartao-numero">•••• •••• •••• {{ cartao.ultimos4 || '••••' }}</div>
+      <div class="cartao-info">
+        <div class="cartao-nome">{{ cartao.nome }}</div>
+        <div class="cartao-limite">
+          <span class="limite-label">Limite</span>
+          <span class="limite-valor">{{ cartao.limite ? formatarValor(cartao.limite) : 'Não informado' }}</span>
+        </div>
+      </div>
+      <div class="cartao-acoes">
+        <button class="btn-acao btn-editar" (click)="abrirModalEdicao(cartao)" title="Editar">
+          ✏️
+        </button>
+        <button class="btn-acao btn-excluir" (click)="excluirCartao(cartao)" title="Excluir">
+          🗑️
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="modalAberto" (click)="fecharModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ modoEdicao ? 'Editar Cartão' : 'Novo Cartão' }}</h2>
+      <button class="btn-fechar" (click)="fecharModal()">✕</button>
+    </div>
+    <form [formGroup]="cartaoForm" (ngSubmit)="salvarCartao()">
+      <div class="form-group">
+        <label for="nome">Nome do Cartão</label>
+        <input id="nome" type="text" formControlName="nome" placeholder="Ex: Nubank, Inter, Itaú" />
+        <span
+          class="error"
+          *ngIf="cartaoForm.get('nome')?.touched && cartaoForm.get('nome')?.invalid"
+        >
+          Nome é obrigatório (mín. 2 caracteres)
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="bandeira">Bandeira</label>
+        <select id="bandeira" formControlName="bandeira">
+          <option value="">Selecione a bandeira</option>
+          <option *ngFor="let b of bandeiras" [value]="b.value">{{ b.label }}</option>
+        </select>
+        <span
+          class="error"
+          *ngIf="cartaoForm.get('bandeira')?.touched && cartaoForm.get('bandeira')?.invalid"
+        >
+          Selecione uma bandeira
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="ultimos4">Últimos 4 dígitos</label>
+        <input
+          id="ultimos4"
+          type="text"
+          formControlName="ultimos4"
+          placeholder="1234"
+          maxlength="4"
+        />
+        <span
+          class="error"
+          *ngIf="cartaoForm.get('ultimos4')?.touched && cartaoForm.get('ultimos4')?.invalid"
+        >
+          Informe os 4 últimos dígitos do cartão
+        </span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="limite">Limite (opcional)</label>
+          <input
+            id="limite"
+            type="text"
+            inputmode="numeric"
+            formControlName="limite"
+            placeholder="R$ 0,00"
+            (input)="formatarLimiteInput($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="vencimento">Vencimento (dia)</label>
+          <input
+            id="vencimento"
+            type="number"
+            formControlName="vencimento"
+            placeholder="Ex: 10"
+            min="1"
+            max="31"
+          />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancelar" (click)="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn-salvar" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : (modoEdicao ? 'Salvar Alterações' : 'Cadastrar Cartão') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
